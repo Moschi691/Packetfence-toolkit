@@ -198,7 +198,7 @@
           when: pfcmd_stat.stat.exists and (pf_active_ssl_services | length > 0)
           block:
             - name: Recargar configuracion global con pfcmd
-              ansible.builtin.command: /usr/local/pf/bin/pfcmd configreload
+              ansible.builtin.command: /usr/local/pf/bin/pfcmd configreload hard
               changed_when: true
 
             - name: Reiniciar los servicios SSL que estaban activos
@@ -288,8 +288,8 @@
         - name: Recargar PacketFence tras rollback
           when: pfcmd_stat.stat.exists and (pf_active_ssl_services | length > 0)
           block:
-            - name: Ejecutar pfcmd configreload tras rollback
-              ansible.builtin.command: /usr/local/pf/bin/pfcmd configreload
+            - name: Ejecutar pfcmd configreload hard tras rollback
+              ansible.builtin.command: /usr/local/pf/bin/pfcmd configreload hard
               changed_when: true
 
             - name: Reiniciar servicios SSL activos tras rollback

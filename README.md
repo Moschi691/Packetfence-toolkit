@@ -64,5 +64,5 @@ ansible-playbook -i inventory.ini deploy_ssl.yml \
 3. **Guarda de cadena intermedia**: exige `local_ca_bundle` cuando hay servicios de PacketFence activos (`allow_missing_ca_bundle: false`).
 4. **Backup previo**: respalda los archivos existentes (`server.crt`, `server.key`, `server.pem`, `server.ca`, `server.ca-bundle`) en `/usr/local/pf/conf/ssl/backup_<timestamp>/`.
 5. **Despliegue y validacion OpenSSL**: copia `server.crt` (`0644`), `server.key` (`0600`, `no_log: true`), `server.ca-bundle` / `server.ca` (`0644`) y genera `server.pem` (`0600`, `no_log: true`) validandolo con `openssl x509`, `openssl pkey` y `openssl pkcs7` antes de moverlo a destino.
-6. **Recarga selectiva**: ejecuta `pfcmd configreload` y reinicia unicamente los servicios SSL que estaban `started` (o recarga `apache2`/`httpd` como fallback en entornos sin servicios PF activos).
+6. **Recarga selectiva**: ejecuta `pfcmd configreload hard` y reinicia unicamente los servicios SSL que estaban `started` (o recarga `apache2`/`httpd` como fallback en entornos sin servicios PF activos).
 7. **Verificacion TLS en vivo + rollback**: detecta los listeners IPv4 en `443` y `1443`, verifica con `openssl s_client` que el fingerprint SHA-256 servido coincide con `server.crt` y, ante cualquier fallo, el bloque `rescue` restaura el backup y recarga los servicios automaticamente.
