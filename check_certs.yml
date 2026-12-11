@@ -1,0 +1,29 @@
+---
+- name: Auditoria de expiracion de certificados SSL/TLS
+  hosts: "{{ target_hosts | default('packetfence') }}"
+  become: true
+  gather_facts: false
+  ignore_unreachable: true
+
+  tasks:
+    - name: Inspeccionar sujeto y fecha de expiracion de certificados
+      ansible.builtin.raw: |
+        for dir in /etc/stunnel /usr/local/pf/conf/ssl; do
+          if [ -d "$dir" ]; then
+            for cert in "$dir"/*.crt; do
+              if [ -f "$cert" ]; then
+                SUBJECT=$(openssl x509 -in "$cert" -noout -subject 2>/dev/null | sed 's/^subject=//')
+                EXPIRE=$(openssl x509 -in "$cert" -noout -enddate 2>/dev/null | sed 's/^notAfter=//')
+                echo "Certificado: $cert | Sujeto: ${SUBJECT:-N/A} | Expira: ${EXPIRE:-N/A}"
+              fi
+            done
+          fi
+        done
+      register: raw_certs
+      changed_when: false
+      failed_when: false
+
+    - name: Mostrar reporte de certificados
+      ansible.builtin.debug:
+        msg: "{{ raw_certs.stdout_lines }}"
+      when: raw_certs.rc is defined and raw_certs.rc == 0 and raw_certs.stdout_lines | length > 0

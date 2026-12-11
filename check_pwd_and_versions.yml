@@ -1,0 +1,37 @@
+---
+- name: Revisar version de PacketFence y estado del directorio SSL
+  hosts: "{{ target_hosts | default('packetfence') }}"
+  become: true
+  gather_facts: false
+  vars:
+    ssl_dir: /usr/local/pf/conf/ssl
+    ssl_cert_file: server.crt
+
+  tasks:
+    - name: Leer version de PacketFence desde pf-release
+      ansible.builtin.command: cat /usr/local/pf/conf/pf-release
+      register: version_pf
+      changed_when: false
+      failed_when: false
+
+    - name: Listar directorio SSL e inspeccionar metadatos del certificado
+      ansible.builtin.shell: |
+        pwd
+        ls -la
+        if [ -f "{{ ssl_cert_file }}" ]; then
+          openssl x509 -in "{{ ssl_cert_file }}" -noout -subject -issuer -dates
+        else
+          echo "Certificado no encontrado: {{ ssl_dir }}/{{ ssl_cert_file }}"
+        fi
+      args:
+        chdir: "{{ ssl_dir }}"
+      register: estado_ssl
+      changed_when: false
+
+    - name: Mostrar version de PacketFence
+      ansible.builtin.debug:
+        msg: "{{ version_pf.stdout_lines | default(['Sin pf-release']) }}"
+
+    - name: Mostrar estado del directorio SSL
+      ansible.builtin.debug:
+        var: estado_ssl.stdout_lines

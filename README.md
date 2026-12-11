@@ -10,8 +10,10 @@ packetfence-toolkit/
 ├── README.md
 ├── ansible.cfg
 ├── inventory.example.ini
-├── check_pf_services.yml   # Auditoria de solo lectura (pfcmd, puertos 443/1443, SSL, Python)
-└── deploy_ssl.yml          # Despliegue SSL con backup previo, validacion TLS y rollback
+├── check_certs.yml              # Auditoria rapida de expiracion de certificados (*.crt)
+├── check_pf_services.yml        # Auditoria de solo lectura (pfcmd, puertos 443/1443, SSL, Python)
+├── check_pwd_and_versions.yml   # Verificacion de pf-release, permisos SSL y metadatos del cert
+└── deploy_ssl.yml               # Despliegue SSL con backup previo, validacion TLS y rollback
 ```
 
 ## Compatibilidad
@@ -45,6 +47,13 @@ Para limitar a un grupo o host puntual:
 
 ```bash
 ansible-playbook -i inventory.ini -e target_hosts=packetfence_modern check_pf_services.yml
+```
+
+Para auditar fechas de expiracion de certificados (`/etc/stunnel` y `/usr/local/pf/conf/ssl`) o inspeccionar version y metadatos del certificado activo:
+
+```bash
+ansible-playbook -i inventory.ini check_certs.yml
+ansible-playbook -i inventory.ini check_pwd_and_versions.yml
 ```
 
 ### 2. Despliegue de certificado SSL
