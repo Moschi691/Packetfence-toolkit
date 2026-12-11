@@ -1,0 +1,49 @@
+---
+- name: Auditoria de servicios PacketFence y listeners SSL
+  hosts: "{{ target_hosts | default('packetfence') }}"
+  gather_facts: false
+  become: true
+  ignore_unreachable: true
+
+  tasks:
+    - name: Consultar version PF, pfcmd status, archivos SSL, puertos y Python
+      ansible.builtin.raw: |
+        export PATH=$PATH:/usr/local/pf/bin:/sbin:/usr/sbin
+
+        if [ -f /usr/local/pf/conf/pf-release ]; then
+          PF_VER=$(cat /usr/local/pf/conf/pf-release | tr -d '\r\n')
+        elif command -v rpm >/dev/null 2>&1 && rpm -q packetfence >/dev/null 2>&1; then
+          PF_VER="PacketFence $(rpm -q --queryformat '%{VERSION}' packetfence)"
+        elif command -v dpkg-query >/dev/null 2>&1 && dpkg-query -W packetfence >/dev/null 2>&1; then
+          PF_VER="PacketFence $(dpkg-query -W -f='${Version}' packetfence 2>/dev/null | cut -d'+' -f1)"
+        else
+          PF_VER="Desconocida"
+        fi
+        OS_NAME=$(grep -m1 '^PRETTY_NAME=' /etc/os-release 2>/dev/null | cut -d= -f2 | tr -d '"' || cat /etc/redhat-release 2>/dev/null || uname -sr)
+        echo "META | ${PF_VER} | ${OS_NAME}"
+
+        if [ -x /usr/local/pf/bin/pfcmd ]; then
+          for srv in haproxy-portal haproxy-admin httpd.portal httpd.admin httpd.admin_dispatcher httpd.dispatcher api-frontend; do
+            OUT=$(/usr/local/pf/bin/pfcmd service "$srv" status 2>&1 | tail -n 1 | tr -d '\r\n')
+            echo "SVC | ${srv} | ${OUT}"
+          done
+        else
+          echo "SVC | pfcmd | NO_ENCONTRADO"
+        fi
+
+        SSL_FILES=$(ls -1 /usr/local/pf/conf/ssl/server.* 2>/dev/null | xargs -r -n1 basename | tr '\n' ',' | sed 's/,$//')
+        echo "SSL | ${SSL_FILES:-NINGUNO}"
+
+        PORTS=$(ss -tlnp 2>/dev/null | awk 'NR>1 && $4 ~ /:(443|1443)$/ {print $4" "$6}' | tr '\n' ';' | sed 's/;$//')
+        echo "PORTS | ${PORTS:-NINGUNO}"
+
+        PY_BINS=$(ls -1 /usr/bin/python3* 2>/dev/null | grep -E 'python3(\.[0-9]+)?$' | tr '\n' ',' | sed 's/,$//')
+        echo "PYTHON | ${PY_BINS:-NINGUNO}"
+      register: pf_audit
+      changed_when: false
+      failed_when: false
+
+    - name: Mostrar resultado por servidor
+      ansible.builtin.debug:
+        msg: "{{ pf_audit.stdout_lines | default(['Sin respuesta']) }}"
+      when: pf_audit.stdout_lines is defined

@@ -1,0 +1,40 @@
+# Inventarios y datos reales
+hosts
+hosts.*
+*inventory*
+*inventario*
+*.csv
+*.xlsx
+!*.example.*
+
+# Variables sensibles
+group_vars/
+host_vars/
+.env
+.env.*
+
+# Certificados, llaves y bovedas
+*.pem
+*.key
+*.crt
+*.ca-bundle
+*.ca
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.vault
+*vault_pass*
+
+# Backups, dumps y logs
+backups/
+logs/
+*.backup
+*.log
+*.tar.gz
+*.zip
+*.retry
+
+# Entorno local
+GEMINI.md
+.vagrant/
