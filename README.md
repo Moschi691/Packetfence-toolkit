@@ -110,9 +110,7 @@ El playbook ejecuta en serie de a un servidor por vez (`serial: 1`):
 6. **Verificación TLS en vivo + rollback automático (`rescue`):** comprueba que los servicios vuelvan a `started` y que todos los listeners IPv4 TLS en `443` y `1443` (excluyendo el backend HTTP plano `127.0.0.1:1443` en PF 10.x) sirvan el mismo fingerprint SHA-256 que `server.crt`. Ante cualquier error, restaura automáticamente el backup y recarga los servicios.
 7. **Limpieza automática:** elimina los directorios temporales de staging tanto en el servidor remoto como en el nodo de control.
 
-## Seguridad
 
-- Prohibido versionar inventarios reales (`inventory.ini`, `hosts.ini`), llaves privadas (`*.key`, `*.pem`), certificados (`*.crt`) o contraseñas en texto plano.
 - Utilizar `-K` (`--ask-become-pass`) o **Ansible Vault** para credenciales de elevación de privilegios.
 
 ## Changelog
@@ -121,4 +119,4 @@ El playbook ejecuta en serie de a un servidor por vez (`serial: 1`):
 - Reemplazo del flujo basado en módulos Python por un playbook unificado `raw` + `scp` compatible con PacketFence 8.3 a 15.x sin Python remoto.
 - Generación de `server.crt` en formato **fullchain** para compatibilidad con la validación de cadena de la UI de PacketFence (`pf::ssl::verify_chain`) y `server.pem` limpio (`server.crt + server.key`).
 - Incorporación de pre-validación local OpenSSL (cert/key, vigencia, SAN, cadena) y modo `preflight_only`.
-- Exclusión del backend HTTP plano `127.0.0.1:1443` (PF 10.x) durante la verificación TLS en vivo.
+
