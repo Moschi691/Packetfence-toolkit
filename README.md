@@ -20,9 +20,9 @@ packetfence-toolkit/
 
 | Sistema Operativo | Versiones PacketFence | `check_pf_services.yml` | `deploy_ssl.yml` (v2.0.0) |
 | :--- | :--- | :--- | :--- |
-| Debian 12 (bookworm) | 14.x – 15.x | Compatible (`raw`) | Compatible (`raw` + `scp`, sin Python remoto) |
-| Rocky Linux 8 | 11.x – 13.x | Compatible (`raw`) | Compatible (`raw` + `scp`, sin Python remoto) |
-| CentOS 7 | 8.3 – 10.x | Compatible (`raw`) | Compatible (`raw` + `scp`, sin Python remoto) |
+| Debian 12 (bookworm) | 14.x – 15.x | Compatible (`raw`) | Compatible (`raw` + `scp`) |
+| Rocky Linux 8 | 11.x – 13.x | Compatible (`raw`) | Compatible (`raw` + `scp`) |
+| CentOS 7 | 8.3 – 10.x | Compatible (`raw`) | Compatible (`raw` + `scp`) |
 
 - Desde **v2.0.0**, `deploy_ssl.yml` reemplaza el flujo anterior basado en módulos Python por **`ansible.builtin.raw` + `scp`**, eliminando la exigencia de Python >= 3.9 en servidores CentOS 7 y Rocky Linux 8.
 - Para hosts antiguos con OpenSSH legacy, mantener los flags `PubkeyAcceptedKeyTypes=+ssh-rsa` y `HostKeyAlgorithms=+ssh-rsa` en el inventario (ver `inventory.example.ini`).
